@@ -99,7 +99,7 @@
         say: 'Kitabındaki Harnâme, on beşinci yüzyıl şairi Şeyhî nin mizahi bir mesnevisidir. Harnâme, eşek nâme demektir. Hikâyede yük taşımaktan yorulmuş, zayıf bir eşek, tarlada otlayan boynuzlu öküzleri görür ve boynuz sahibi olmak ister. Boynuz aramak için çıktığı yolda bir tarlaya girer; tarla sahibi onu yakalar ve kulaklarını keser. Eşek, boynuz isterken kulaklarından olur.',
         show: K`\textit{Harnâme} \ (\text{Şeyhî, 15. yy}):\ \text{boynuz isterken kulaklarından olan eşek}`,
         draw(S, p) {
-          const { c } = S, steps = [['yük taşıyan eşek', '🫏', c.muted], ['öküzleri görür', '🐂', c.b], ['boynuz ister', '❓', c.y], ['tarlaya girer', '🌾', c.c], ['kulaklarından olur', '✂️', c.d]];
+          const { c } = S, steps = [['yük taşıyan eşek', '🐴', c.muted], ['öküzleri görür', '🐂', c.b], ['boynuz ister', '❓', c.y], ['tarlaya girer', '🌾', c.c], ['kulaklarından olur', '✂️', c.d]];
           steps.forEach(([t, e, col], i) => { const a = S.e(p, .2 + i * .13, .28 + i * .13); S.box(.2 + i * 2.37, 3.2, 2.17, 2.6, col, '', { alpha: a }); S.text(1.28 + i * 2.37, 4.9, e, col, { size: 34, alpha: a }); S.text(1.28 + i * 2.37, 3.7, t, S.c.ink, { size: 13, bold: true, alpha: a }); });
           S.text(6, 7, 'Harnâme — Şeyhî', c.y, { size: 24, bold: true, alpha: S.e(p, .05, .15) });
         }
