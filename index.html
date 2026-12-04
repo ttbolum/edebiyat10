@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türk Dili ve Edebiyatı 10 — Sesli ve Etkileşimli Ders</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --bg: #0b1424; --board: #0f1c31; --panel: #13233c; --line: #22385a;
+    --ink: #e8eef7; --muted: #8aa0bd;
+    --a: #5fb3ff; --b: #ffb454; --c: #6ee7a8; --d: #ff7eb6; --y: #ffe066;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .app { display: grid; grid-template-columns: 270px 1fr; height: 100vh; }
+
+  /* --- sidebar --- */
+  aside { background: #0a1220; border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  .brand { padding: 18px 18px 12px; }
+  .brand h1 { font-size: 19px; margin: 0; letter-spacing: .2px; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .chapters { list-style: none; margin: 0; padding: 6px 10px 16px; overflow: auto; flex: 1; }
+  .chapters li.th { font-size: 11.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--y); opacity: .8; padding: 14px 10px 4px; }
+  .chapters li button { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; background: none; }
+  .chapters li button:hover { background: #111f36; }
+  .chapters li.on button { background: var(--panel); border-color: var(--line); }
+  .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: #18294a; color: var(--a); position: relative; }
+  .chapters li.done .num { background: #1b4a39; color: var(--c); }
+  .ct { flex: 1; min-width: 0; }
+  .ct b { display: block; font-weight: 600; font-size: 14px; }
+  .bar { height: 3px; background: #1c2c48; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--c); width: 0; transition: width .4s; }
+  .voice { padding: 12px 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  .voice b { color: var(--ink); font-weight: 600; }
+
+  /* --- main --- */
+  main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+  header h2 { margin: 0; font-size: 18px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header h2 small { color: var(--muted); font-weight: 400; font-size: 14px; margin-right: 6px; }
+  .tabs { display: flex; background: #0a1220; border: 1px solid var(--line); border-radius: 11px; padding: 3px; }
+  .tabs button { border: 0; background: none; padding: 6px 16px; border-radius: 8px; font-weight: 600; color: var(--muted); }
+  .tabs button.on { background: var(--panel); color: var(--ink); box-shadow: 0 1px 0 #ffffff10 inset; }
+
+  .stage { flex: 1; display: flex; min-height: 0; position: relative; }
+  .canvas-wrap { flex: 1; position: relative; min-width: 0; background: radial-gradient(ellipse at 50% 40%, #12223b 0%, var(--board) 70%); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .side { width: 330px; border-left: 1px solid var(--line); background: var(--panel); padding: 18px; overflow: auto; display: none; }
+  .mode-lab .side { display: block; }
+  .side h3 { margin: 0 0 4px; font-size: 16px; }
+  .side .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .side .info p { margin: 6px 0; }
+  .side .big { font-size: 20px; margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: #0d1a2e; border: 1px solid var(--line); overflow-x: auto; }
+  .muted { color: var(--muted); }
+  .warn { color: var(--d); font-weight: 600; }
+  .slider { margin: 0 0 14px; }
+  .slider label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .slider label b { color: var(--ink); }
+  input[type=range] { width: 100%; accent-color: var(--y); }
+  .tog { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; cursor: pointer; }
+  .tog input { accent-color: var(--y); width: 16px; height: 16px; }
+  .ta { width: 100%; background: #0d1a2e; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: 15px/1.5 'Segoe UI', sans-serif; resize: vertical; }
+  .reset { margin-top: 10px; border: 1px solid var(--line); background: #0d1a2e; border-radius: 8px; padding: 6px 12px; font-size: 13px; }
+
+  /* --- caption / formula --- */
+  .lower { border-top: 1px solid var(--line); background: #0d182b; }
+  .mode-lab .lower .cap, .mode-quiz .lower { display: none; }
+  .formula { min-height: 58px; padding: 10px 20px 4px; text-align: center; font-size: 19px; overflow-x: auto; overflow-y: hidden; color: var(--y); }
+  .formula .katex-display { margin: 0; }
+  .sub { padding: 0 24px 10px; text-align: center; color: #c7d3e5; font-size: 15.5px; min-height: 48px; max-width: 980px; margin: 0 auto; }
+  .sub.off { visibility: hidden; }
+  .controls { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-top: 1px solid var(--line); }
+  .mode-lab .controls { display: none; }
+  .cbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; font-size: 15px; }
+  .cbtn.play { width: 48px; height: 48px; background: var(--y); color: #1a1a1a; border: 0; font-size: 18px; }
+  .cbtn:hover { filter: brightness(1.15); }
+  .dots { flex: 1; display: flex; gap: 6px; align-items: center; min-width: 0; }
+  .dot { flex: 1; height: 7px; border-radius: 4px; background: #1c2c48; border: 0; padding: 0; position: relative; overflow: hidden; }
+  .dot i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--a); }
+  .dot.seen i { width: 100%; background: #2f5f93; }
+  .dot.cur { outline: 2px solid #5fb3ff55; }
+  .pill { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  .pill.on { background: #2b3f63; }
+  select.pill { appearance: none; }
+
+  /* --- end card --- */
+  .endcard { position: absolute; inset: auto 0 22px 0; margin: auto; width: max-content; max-width: 92%; background: #13233ce8; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; display: none; gap: 10px; align-items: center; backdrop-filter: blur(6px); }
+  .endcard.show { display: flex; }
+  .endcard b { margin-right: 6px; }
+  .btn { border: 1px solid var(--line); background: #1b2f50; padding: 8px 14px; border-radius: 9px; font-weight: 600; }
+  .btn.pri { background: var(--y); color: #1a1a1a; border: 0; }
+
+  /* --- quiz --- */
+  .quiz { position: absolute; inset: 0; overflow: auto; padding: 26px; display: none; background: var(--board); }
+  .mode-quiz .quiz { display: block; }
+  .mode-quiz .canvas-wrap canvas, .mode-quiz .endcard { display: none; }
+  .q { max-width: 760px; margin: 0 auto 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .q h4 { margin: 0 0 12px; font-size: 16.5px; font-weight: 600; }
+  .q h4 .qn { color: var(--y); margin-right: 6px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt { text-align: left; border: 1px solid var(--line); background: #0d1a2e; padding: 10px 14px; border-radius: 10px; font-size: 16px; }
+  .opt:hover:not(:disabled) { border-color: var(--a); }
+  .opt.ok { border-color: var(--c); background: #12392c; }
+  .opt.bad { border-color: var(--d); background: #3d1a2b; }
+  .opt:disabled { cursor: default; }
+  .ex { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: #0d1a2e; border-left: 3px solid var(--c); display: none; }
+  .ex.show { display: block; }
+  .score { max-width: 760px; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* --- start overlay --- */
+  .start { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 30%, #17305a 0%, #070d18 75%); display: grid; place-items: center; z-index: 10; }
+  .start .box { text-align: center; max-width: 560px; padding: 30px; }
+  .start h1 { font-size: 40px; margin: 0 0 8px; }
+  .start h1 span { color: var(--y); }
+  .start p { color: #b8c6da; font-size: 16px; }
+  .start .go { margin-top: 18px; font-size: 18px; padding: 14px 30px; border-radius: 14px; border: 0; background: var(--y); color: #1a1a1a; font-weight: 700; }
+  .start .st { margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .start svg { width: 120px; height: 120px; margin-bottom: 8px; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    aside { display: none; }
+    .side { position: absolute; right: 0; top: 0; bottom: 0; width: 280px; background: #13233cee; }
+  }
+</style>
+</head>
+<body>
+<div class="start" id="start">
+  <div class="box">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M60 30 C 45 22, 25 22, 12 28 V 96 C 25 90, 45 90, 60 98 Z" fill="#5fb3ff22" stroke="#5fb3ff" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M60 30 C 75 22, 95 22, 108 28 V 96 C 95 90, 75 90, 60 98 Z" fill="#ffe06622" stroke="#ffe066" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M22 44 H 50 M22 56 H 50 M22 68 H 44 M70 44 H 98 M70 56 H 98 M70 68 H 92" stroke="#e8eef7" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+    </svg>
+    <h1>Türk Dili ve <span>Edebiyatı 10</span></h1>
+    <p>4 tema, 12 tür: koşuktan hikâyeye, sözlü gelenekten modern edebiyata.<br>Sesli anlatım, animasyonlar, hece sayacı, kafiye bulucu ve testlerle.</p>
+    <button class="go" id="go">▶ Derse Başla</button>
+    <div class="st" id="audioStatus"></div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <aside>
+    <div class="brand"><h1>📖 Edebiyat 10</h1><p>10. sınıf · Sesli etkileşimli ders</p></div>
+    <ul class="chapters" id="chapters"></ul>
+    <div class="voice" id="voiceInfo"></div>
+  </aside>
+  <main>
+    <header>
+      <h2 id="title"></h2>
+      <div class="tabs" id="tabs">
+        <button data-m="lesson" class="on">🎧 Ders</button>
+        <button data-m="lab">✋ Keşfet</button>
+        <button data-m="quiz">✅ Test</button>
+      </div>
+    </header>
+    <div class="stage">
+      <div class="canvas-wrap" id="wrap">
+        <canvas id="cv"></canvas>
+        <div class="endcard" id="endcard">
+          <b>Bölüm bitti!</b>
+          <button class="btn" data-go="replay">↺ Tekrar</button>
+          <button class="btn" data-go="lab">✋ Keşfet</button>
+          <button class="btn" data-go="quiz">✅ Test</button>
+          <button class="btn pri" data-go="next">Sonraki bölüm →</button>
+        </div>
+        <div class="quiz" id="quiz"></div>
+      </div>
+      <div class="side" id="side">
+        <h3>✋ Keşfet</h3>
+        <p class="hint" id="hint"></p>
+        <div id="sliders"></div>
+        <div class="info" id="info"></div>
+        <button class="reset" id="reset">↺ Başlangıç konumu</button>
+      </div>
+    </div>
+    <div class="lower">
+      <div class="cap">
+        <div class="formula" id="formula"></div>
+        <div class="sub" id="sub"></div>
+      </div>
+      <div class="controls">
+        <button class="cbtn" id="prev" title="Önceki adım (←)">⏮</button>
+        <button class="cbtn play" id="play" title="Oynat / duraklat (boşluk)">▶</button>
+        <button class="cbtn" id="next" title="Sonraki adım (→)">⏭</button>
+        <div class="dots" id="dots"></div>
+        <select class="pill" id="rate" title="Konuşma hızı">
+          <option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option>
+        </select>
+        <button class="pill on" id="cc" title="Altyazı">CC</button>
+        <button class="pill" id="mute" title="Sesi kapat/aç">🔊</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="lessons/common.js"></script>
+<script src="lessons/t1-sozun-ezgisi.js"></script>
+<script src="lessons/t2-kelimelerin-ritmi.js"></script>
+<script src="lessons/t3-dunden-bugune.js"></script>
+<script src="lessons/t4-nesillerin-mirasi.js"></script>
+<script src="audio-manifest.js"></script>
+<script>
+(() => {
+'use strict';
+const LESSON = window.LESSON, MAN = window.AUDIO_MANIFEST || {};
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('wrap');
+const COL = { a: '#5fb3ff', b: '#ffb454', c: '#6ee7a8', d: '#ff7eb6', y: '#ffe066', ink: '#e8eef7', muted: '#8aa0bd', board: '#0f1c31' };
+
+// ---------- kalıcı ilerleme ----------
+const SAVE_KEY = 'tde10-progress-v1';
+const prog = JSON.parse(localStorage.getItem(SAVE_KEY) || '{"seen":{},"quiz":{}}');
+const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify(prog));
+
+// ---------- durum ----------
+const st = { ch: 0, step: 0, mode: 'lesson', playing: false, p: 0, rate: 1, muted: false, cc: true, token: 0 };
+let cur = null;               // aktif anlatım: {kind, audio?, dur, elapsed, done}
+const labState = {};          // bölüm başına sürüklenebilir nokta/kaydırıcı değerleri
+const chap = () => LESSON[st.ch];
+const step = () => chap().steps[st.step];
+
+// ---------- koordinat görünümü ----------
+let W = 0, Hh = 0, dpr = 1, U = 40, CX = 0, CY = 0, VIEW = null;
+function resize() {
+  const r = wrap.getBoundingClientRect();
+  dpr = window.devicePixelRatio || 1; W = r.width; Hh = r.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+}
+new ResizeObserver(resize).observe(wrap);
+function setView(v) {
+  VIEW = v; const pad = 18;
+  U = Math.min((W - 2 * pad) / (v.x1 - v.x0), (Hh - 2 * pad) / (v.y1 - v.y0));
+  CX = W / 2 - U * (v.x0 + v.x1) / 2; CY = Hh / 2 + U * (v.y0 + v.y1) / 2;
+}
+const X = x => CX + x * U, Y = y => CY - y * U;
+const toW = (sx, sy) => [(sx - CX) / U, (CY - sy) / U];
+const vis = () => ({ x0: (0 - CX) / U, x1: (W - CX) / U, y0: (CY - Hh) / U, y1: CY / U });
+
+// ---------- çizim API'si (S) ----------
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = t => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+function fmt(n) {
+  if (Math.abs(n - Math.round(n)) < 1e-9) n = Math.round(n);
+  else for (const d of [2, 3, 4, 5]) { const k = n * d; if (Math.abs(k - Math.round(k)) < 1e-9) { const s = Math.round(k); return (s < 0 ? '−' : '') + Math.abs(s) + '/' + d; } }
+  const s = String(typeof n === 'number' && !Number.isInteger(n) ? +n.toFixed(2) : n);
+  return s.replace('-', '−');
+}
+function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+let dragHandles = [];   // lab modunda çizilen sürüklenebilir noktalar
+
+const S = {
+  c: COL, t: 0, ease, clamp, f: fmt,
+  e(p, a, b) { return ease(clamp((p - a) / (b - a))); },
+  mover(path, t) {
+    const segs = []; let tot = 0;
+    for (let i = 1; i < path.length; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segs.push(l); tot += l; }
+    let d = clamp(t) * tot;
+    for (let i = 0; i < segs.length; i++) { if (d <= segs[i] || i === segs.length - 1) { const k = segs[i] ? clamp(d / segs[i]) : 0; return [path[i][0] + (path[i + 1][0] - path[i][0]) * k, path[i][1] + (path[i + 1][1] - path[i][1]) * k]; } d -= segs[i]; }
+    return path[path.length - 1];
+  },
+  grid(alpha = 1) {
+    if (alpha <= 0) return; const v = vis();
+    ctx.save(); ctx.strokeStyle = `rgba(160,190,230,${.075 * alpha})`; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = Math.ceil(v.x0); x <= v.x1; x++) { ctx.moveTo(X(x) + .5, 0); ctx.lineTo(X(x) + .5, Hh); }
+    for (let y = Math.ceil(v.y0); y <= v.y1; y++) { ctx.moveTo(0, Y(y) + .5); ctx.lineTo(W, Y(y) + .5); }
+    ctx.stroke(); ctx.restore();
+  },
+  axes(p = 1, o = {}) {
+    if (p <= 0) return; const v = vis();
+    ctx.save(); ctx.strokeStyle = rgba(COL.muted, .9); ctx.fillStyle = rgba(COL.muted, .9); ctx.lineWidth = 1.6;
+    const xl = Math.max(-v.x0, v.x1) * p, yl = Math.max(-v.y0, v.y1) * p, xR = Math.min(v.x1, o.xmax ?? Infinity);
+    ctx.beginPath();
+    ctx.moveTo(X(Math.max(v.x0, -xl)), Y(0)); ctx.lineTo(X(Math.min(xR, xl)), Y(0));
+    ctx.moveTo(X(0), Y(Math.max(v.y0, -yl))); ctx.lineTo(X(0), Y(Math.min(v.y1, yl)));
+    ctx.stroke();
+    if (p > .95) {
+      const ax = X(xR) - 4, ay = Y(v.y1) + 4;
+      ctx.beginPath(); ctx.moveTo(ax, Y(0)); ctx.lineTo(ax - 10, Y(0) - 5); ctx.lineTo(ax - 10, Y(0) + 5); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(X(0), ay); ctx.lineTo(X(0) - 5, ay + 10); ctx.lineTo(X(0) + 5, ay + 10); ctx.fill();
+      ctx.font = 'italic 600 15px "Segoe UI", sans-serif'; ctx.fillStyle = COL.ink;
+      ctx.textAlign = 'right'; ctx.fillText(o.xname || 'x', ax - 4, Y(0) - 10);
+      ctx.textAlign = 'left'; ctx.fillText(o.yname || 'y', X(0) + 10, ay + 14);
+    }
+    const num = n => { n = +n.toFixed(4); return String(n).replace('-', '−').replace('.', ','); };
+    const piL = k => { const s = k < 0 ? '−' : '', a = Math.abs(k); return s + (a % 2 === 0 ? (a === 2 ? 'π' : a / 2 + 'π') : (a === 1 ? 'π/2' : a + 'π/2')); };
+    const xs = [], ys = [];
+    if (o.pi) { const h = Math.PI / 2, every = o.piEvery || 1; for (let k = Math.ceil(v.x0 / h); k * h <= xR - .3; k++) if (k && k % every === 0) xs.push([k * h, piL(k)]); }
+    else { const st = o.xstep || (U >= 30 ? 1 : 2); for (let x = Math.ceil(v.x0 / st) * st; x <= xR - .6; x += st) if (Math.abs(x) > 1e-9) xs.push([x, num(x * (o.xmul || 1))]); }
+    { const st = o.ystep || (U >= 30 ? 1 : 2); for (let y = Math.ceil(v.y0 / st) * st; y <= v.y1 - .6; y += st) if (Math.abs(y) > 1e-9) ys.push([y, num(y * (o.ymul || 1))]); }
+    ctx.font = '12px "Segoe UI", sans-serif'; ctx.fillStyle = rgba(COL.muted, .9 * p);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    xs.forEach(([x, t]) => { if (Math.abs(x) > xl) return; ctx.fillRect(X(x) - .5, Y(0) - 4, 1, 8); ctx.fillText(t, X(x), Y(0) + 6); });
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ys.forEach(([y, t]) => { if (Math.abs(y) > yl) return; ctx.fillRect(X(0) - 4, Y(y) - .5, 8, 1); ctx.fillText(t, X(0) - 7, Y(y)); });
+    ctx.restore();
+  },
+  plot(f, col, o = {}) { // y = f(x) grafiği (süreksizliklerde kopar)
+    const v = vis(), a = Math.max(v.x0, o.x0 ?? -Infinity), b0 = Math.min(v.x1, o.x1 ?? Infinity); if (b0 <= a || (o.p ?? 1) <= 0 || (o.alpha ?? 1) <= 0) return;
+    const b = a + (b0 - a) * (o.p ?? 1), stp = 1.5 / U, lim = (v.y1 - v.y0) * 1.2;
+    ctx.save(); ctx.globalAlpha *= o.alpha ?? 1; ctx.strokeStyle = col; ctx.lineWidth = o.w || 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; if (o.dash) ctx.setLineDash(o.dash);
+    ctx.beginPath(); let pen = false, py = null;
+    for (let x = a; x <= b + 1e-9; x += stp) {
+      const y = f(x);
+      if (!isFinite(y) || y > v.y1 + lim || y < v.y0 - lim || (py !== null && Math.abs(y - py) > lim)) { pen = false; py = isFinite(y) ? y : null; continue; }
+      if (pen) ctx.lineTo(X(x), Y(y)); else { ctx.moveTo(X(x), Y(y)); pen = true; } py = y;
+    }
+    ctx.stroke(); ctx.restore();
+  },
+  band(f, g, col, o = {}) { // f ile g arasını boya (x0..x1)
+    const v = vis(), a = Math.max(v.x0, o.x0 ?? -Infinity), b = Math.min(v.x1, o.x1 ?? Infinity); if (b <= a) return;
+    const stp = 2 / U, top = [], bot = [];
+    for (let x = a; x <= b + 1e-9; x += stp) { top.push([x, f(x)]); bot.push([x, g(x)]); }
+    ctx.save(); ctx.globalAlpha *= o.alpha ?? 1; ctx.fillStyle = rgba(col, o.fill ?? .2); ctx.beginPath();
+    top.forEach((q, i) => (i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])))); bot.reverse().forEach(q => ctx.lineTo(X(q[0]), Y(q[1]))); ctx.closePath(); ctx.fill(); ctx.restore();
+  },
+  rich(x, y, parts, o = {}) { // parts: [[yazı, renk, arkaPlan?], ...]
+    const size = o.size || 22; ctx.save(); ctx.globalAlpha *= o.alpha ?? 1;
+    ctx.font = `${o.bold === false ? 500 : 700} ${size}px "Segoe UI", system-ui, sans-serif`; ctx.textBaseline = 'middle';
+    let w = 0; parts.forEach(([t]) => (w += ctx.measureText(t).width));
+    let px = X(x) - (o.align === 'center' ? w / 2 : o.align === 'right' ? w : 0); const py = Y(y);
+    parts.forEach(([t, col, bg]) => { const tw = ctx.measureText(t).width; if (bg) { ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(px - 2, py - size * .66, tw + 4, size * 1.32, 5); ctx.fill(); } ctx.fillStyle = col || COL.ink; ctx.fillText(t, px, py); px += tw; });
+    ctx.restore(); return w / U;
+  },
+  box(x, y, w, h, col, text, o = {}) { // dünya koordinatında yuvarlatılmış kutu + yazı
+    const a = o.alpha ?? 1; if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = rgba(col, o.fill ?? .18); ctx.strokeStyle = col; ctx.lineWidth = o.w || 2;
+    ctx.beginPath(); ctx.roundRect(X(x), Y(y + h), w * U, h * U, 10); ctx.fill(); ctx.stroke(); ctx.restore();
+    if (text) S.text(x + w / 2, y + h / 2, text, o.tc || COL.ink, { size: o.size || 18, bold: true, alpha: a });
+  },
+  arrow(x1, y1, x2, y2, col, o = {}) {
+    const p = o.p ?? 1, a = o.alpha ?? 1; if (p <= 0 || a <= 0) return;
+    const ex = x1 + (x2 - x1) * p, ey = y1 + (y2 - y1) * p; S.seg(x1, y1, ex, ey, col, { w: o.w || 2.5, alpha: a, dash: o.dash });
+    const ang = Math.atan2(Y(ey) - Y(y1), X(ex) - X(x1)), hx = X(ex), hy = Y(ey);
+    ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - 11 * Math.cos(ang - .4), hy - 11 * Math.sin(ang - .4)); ctx.lineTo(hx - 11 * Math.cos(ang + .4), hy - 11 * Math.sin(ang + .4)); ctx.fill(); ctx.restore();
+  },
+  pt(x, y, label, col = COL.y, o = {}) {
+    const a = o.alpha ?? 1; if (a <= 0) return;
+    let r = o.r ?? 6;
+    ctx.save(); ctx.globalAlpha = a;
+    if (o.pulse) { const k = (S.t * 1.4) % 1; ctx.beginPath(); ctx.arc(X(x), Y(y), r + 14 * k, 0, 7); ctx.strokeStyle = rgba(col, .6 * (1 - k)); ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(X(x), Y(y), r + 4, 0, 7); ctx.fillStyle = rgba(col, .18); ctx.fill();
+    ctx.beginPath(); ctx.arc(X(x), Y(y), r, 0, 7); ctx.fillStyle = col; ctx.fill();
+    if (o.drag) {
+      ctx.beginPath(); ctx.arc(X(x), Y(y), r + 7, 0, 7); ctx.setLineDash([3, 3]); ctx.strokeStyle = rgba(col, .8); ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+      dragHandles.push({ x, y, key: o.key });
+    }
+    if (label) S.text(x, y, label, o.labelCol || col, { dx: o.dx ?? 11, dy: o.dy ?? -12, align: o.align || 'left', size: o.size || 16, bold: true, bg: true, alpha: 1 });
+    ctx.restore();
+  },
+  seg(x1, y1, x2, y2, col, o = {}) {
+    const p = o.p ?? 1, a = o.alpha ?? 1; if (p <= 0 || a <= 0) return;
+    ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = col; ctx.lineWidth = o.w || 2; ctx.lineCap = 'round';
+    if (o.dash) ctx.setLineDash(o.dash);
+    ctx.beginPath(); ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x1 + (x2 - x1) * p), Y(y1 + (y2 - y1) * p)); ctx.stroke(); ctx.restore();
+  },
+  line(x1, y1, x2, y2, col, o = {}) { // iki noktadan geçen (sonsuz) doğru
+    const v = vis(), dx = x2 - x1, dy = y2 - y1; if (!dx && !dy) return;
+    let t0 = -Infinity, t1 = Infinity;
+    const clip = (d, lo, hi, s) => { if (Math.abs(d) < 1e-12) { if (s < lo || s > hi) { t0 = 1; t1 = 0; } return; } let a = (lo - s) / d, b = (hi - s) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); };
+    clip(dx, v.x0 - 1, v.x1 + 1, x1); clip(dy, v.y0 - 1, v.y1 + 1, y1);
+    if (t0 > t1) return;
+    S.seg(x1 + dx * t0, y1 + dy * t0, x1 + dx * t1, y1 + dy * t1, col, o);
+  },
+  lineMN(m, n, col, o) { S.line(0, n, 1, m + n, col, o); },
+  poly(pts, col, o = {}) {
+    const a = o.alpha ?? 1, p = o.p ?? 1; if (a <= 0 || p <= 0) return;
+    ctx.save(); ctx.globalAlpha *= a;
+    if (o.fill && p >= 1) { ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])))); ctx.closePath(); ctx.fillStyle = rgba(col, o.fill); ctx.fill(); }
+    if (o.stroke !== false) {
+      const path = [...pts, pts[0]];
+      if (o.dash) ctx.setLineDash(o.dash);
+      ctx.strokeStyle = col; ctx.lineWidth = o.w || 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      if (p >= 1) { ctx.beginPath(); path.forEach((q, i) => (i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])))); ctx.stroke(); }
+      else { const e = S.mover(path, p); const L = []; let tot = 0, ls = []; for (let i = 1; i < path.length; i++) { ls.push(Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); tot += ls[i - 1]; } let d = p * tot; ctx.beginPath(); ctx.moveTo(X(path[0][0]), Y(path[0][1])); for (let i = 1; i < path.length && d > ls[i - 1]; i++) { ctx.lineTo(X(path[i][0]), Y(path[i][1])); d -= ls[i - 1]; } ctx.lineTo(X(e[0]), Y(e[1])); ctx.stroke(); }
+    }
+    ctx.restore();
+  },
+  arc(x, y, r, a0, a1, col, o = {}) {
+    ctx.save(); ctx.globalAlpha *= o.alpha ?? 1;
+    if (o.fill) { ctx.beginPath(); ctx.moveTo(X(x), Y(y)); ctx.arc(X(x), Y(y), r, -a0, -a1, a1 > a0); ctx.closePath(); ctx.fillStyle = rgba(col, o.fill); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(X(x), Y(y), r, -a0, -a1, a1 > a0); ctx.strokeStyle = col; ctx.lineWidth = o.w || 2; ctx.stroke();
+    if (o.arrow) { const ex = X(x) + r * Math.cos(a1), ey = Y(y) - r * Math.sin(a1), tx = -Math.sin(a1), ty = -Math.cos(a1); ctx.beginPath(); ctx.moveTo(ex + tx * 9, ey + ty * 9); ctx.lineTo(ex - ty * 5, ey + tx * 5); ctx.lineTo(ex + ty * 5, ey - tx * 5); ctx.fillStyle = col; ctx.fill(); }
+    ctx.restore();
+  },
+  right(x, y, ux, uy, vx, vy, col, alpha = 1) { // dik açı işareti (u, v birim yönler, dünya koordinatında)
+    const s = 13, px = X(x), py = Y(y);
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.beginPath();
+    ctx.moveTo(px + ux * s, py - uy * s); ctx.lineTo(px + (ux + vx) * s, py - (uy + vy) * s); ctx.lineTo(px + vx * s, py - vy * s); ctx.stroke(); ctx.restore();
+  },
+  text(x, y, str, col, o = {}) {
+    const a = o.alpha ?? 1; if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha *= a;
+    ctx.font = `${o.bold ? 700 : 500} ${o.size || 16}px "Segoe UI", system-ui, sans-serif`;
+    ctx.textAlign = o.align || 'center'; ctx.textBaseline = 'middle';
+    const px = X(x) + (o.dx || 0), py = Y(y) + (o.dy || 0);
+    if (o.bg) {
+      const w = ctx.measureText(str).width, h = (o.size || 16) * 1.35;
+      const lx = ctx.textAlign === 'left' ? px : ctx.textAlign === 'right' ? px - w : px - w / 2;
+      ctx.fillStyle = 'rgba(15,28,49,.82)'; ctx.beginPath(); ctx.roundRect(lx - 5, py - h / 2, w + 10, h, 6); ctx.fill();
+    }
+    ctx.fillStyle = col; ctx.fillText(str, px, py); ctx.restore();
+  },
+  quad(i, col, alpha) {
+    const v = vis(); const r = { 1: [0, v.x1, 0, v.y1], 2: [v.x0, 0, 0, v.y1], 3: [v.x0, 0, v.y0, 0], 4: [0, v.x1, v.y0, 0] }[i];
+    ctx.save(); ctx.fillStyle = rgba(col, alpha); ctx.fillRect(X(r[0]), Y(r[3]), (r[1] - r[0]) * U, (r[3] - r[2]) * U); ctx.restore();
+  },
+  proj(x, y, col, o = {}) { S.seg(x, y, x, 0, col, { dash: [5, 5], w: 1.5, alpha: o.alpha ?? .7 }); S.seg(x, y, 0, y, col, { dash: [5, 5], w: 1.5, alpha: o.alpha ?? .7 }); },
+  ticks2(x1, y1, x2, y2, col, a) { // orta noktaya göre eşit parça işaretleri
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, L = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / L, ny = (x2 - x1) / L;
+    [[(x1 + mx) / 2, (y1 + my) / 2], [(mx + x2) / 2, (my + y2) / 2]].forEach(q => { ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(X(q[0]) + nx * 8, Y(q[1]) - ny * 8); ctx.lineTo(X(q[0]) - nx * 8, Y(q[1]) + ny * 8); ctx.stroke(); ctx.restore(); });
+  },
+  ang(V, P, Q, col, o = {}) { // V köşesinde VP ile VQ arasındaki açı
+    const a = o.alpha ?? 1; if (a <= 0) return;
+    const a1 = Math.atan2(P[1] - V[1], P[0] - V[0]); let d = Math.atan2(Q[1] - V[1], Q[0] - V[0]) - a1;
+    while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI;
+    const r = o.r || 26, sw = d * (o.p ?? 1);
+    if (o.right) S.right(V[0], V[1], Math.cos(a1), Math.sin(a1), Math.cos(a1 + d), Math.sin(a1 + d), col, a);
+    else {
+      S.arc(V[0], V[1], r, a1, a1 + sw, col, { w: o.w || 2.2, fill: o.fill ?? .18, alpha: a });
+      if (o.double) S.arc(V[0], V[1], r - 6, a1, a1 + sw, col, { w: o.w || 2.2, alpha: a });
+    }
+    if (o.label) { const m = a1 + d / 2, rr = (o.right ? 16 : r) + (o.lo || 15); S.text(V[0], V[1], o.label, o.labelCol || col, { dx: Math.cos(m) * rr, dy: -Math.sin(m) * rr, size: o.size || 16, bold: true, alpha: a }); }
+  },
+  circle(x, y, r, col, o = {}) {
+    const p = o.p ?? 1, a = o.alpha ?? 1; if (p <= 0 || a <= 0) return;
+    ctx.save(); ctx.globalAlpha *= a; if (o.dash) ctx.setLineDash(o.dash);
+    ctx.beginPath(); ctx.arc(X(x), Y(y), r * U, 0, -2 * Math.PI * p, true);
+    if (o.fill && p >= 1) { ctx.fillStyle = rgba(col, o.fill); ctx.fill(); }
+    ctx.strokeStyle = col; ctx.lineWidth = o.w || 2; ctx.stroke(); ctx.restore();
+  },
+  side(P, Q, text, col, o = {}) { // kenar etiketi (away noktasından uzağa)
+    const M = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2]; let nx = -(Q[1] - P[1]), ny = Q[0] - P[0]; const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
+    if (o.away && (M[0] - o.away[0]) * nx + (M[1] - o.away[1]) * ny < 0) { nx = -nx; ny = -ny; }
+    const off = o.off ?? 16, t = o.t ?? .5, B = [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t];
+    const al = Math.abs(nx) > .6 ? (nx > 0 ? 'left' : 'right') : 'center', k = al === 'center' ? off : 15;
+    S.text(B[0], B[1], text, col, { dx: nx * k, dy: -ny * k, align: al, size: o.size || 17, bold: true, alpha: o.alpha ?? 1, bg: o.bg });
+  },
+  square(P, Q, col, o = {}) { // PQ üzerine dışa doğru kare
+    let nx = -(Q[1] - P[1]), ny = Q[0] - P[0];
+    if (o.away && ((P[0] + Q[0]) / 2 - o.away[0]) * nx + ((P[1] + Q[1]) / 2 - o.away[1]) * ny < 0) { nx = -nx; ny = -ny; }
+    const s = o.s ?? 1;
+    S.poly([P, Q, [Q[0] + nx * s, Q[1] + ny * s], [P[0] + nx * s, P[1] + ny * s]], col, { fill: o.fill ?? .2, w: 2, alpha: o.alpha ?? 1 });
+    return [(P[0] + Q[0]) / 2 + nx * s / 2, (P[1] + Q[1]) / 2 + ny * s / 2];
+  },
+  vlab(P, name, C, col = COL.ink, o = {}) { // köşe adı (merkezden dışa)
+    const dx = P[0] - C[0], dy = P[1] - C[1], L = Math.hypot(dx, dy) || 1, off = o.off || 20;
+    S.text(P[0], P[1], name, col, { dx: dx / L * off, dy: -dy / L * off, size: o.size || 18, bold: true, alpha: o.alpha ?? 1 });
+  },
+  lines(x, y, arr, o = {}) { // çok satırlı metin: [[yazı, renk, alfa?], ...]
+    arr.forEach((r, i) => { if ((r[2] ?? 1) > 0) S.text(x, y, r[0], r[1], { dy: i * (o.gap || 34), align: o.align || 'left', size: o.size || 21, bold: true, bg: true, alpha: r[2] ?? 1 }); });
+  },
+  shoelace(pts, wx, wy, p, c) { // çapraz çarpım tablosu
+    const rows = [...pts, pts[0]], x0 = X(wx), y0 = Y(wy), rh = 30, cx1 = x0 + 34, cx2 = x0 + 92;
+    const rA = S.e(p, .15, .4), dA = S.e(p, .42, .62), uA = S.e(p, .65, .85), sA = S.e(p, .86, .96);
+    ctx.save(); ctx.globalAlpha = rA;
+    ctx.fillStyle = 'rgba(10,20,36,.85)'; ctx.strokeStyle = '#22385a'; ctx.beginPath(); ctx.roundRect(x0 - 6, y0 - 22, 268, rh * 4 + 70, 12); ctx.fill(); ctx.stroke();
+    ctx.font = '600 13px "Segoe UI"'; ctx.fillStyle = c.muted; ctx.textAlign = 'center'; ctx.fillText('x', cx1, y0 - 6); ctx.fillText('y', cx2, y0 - 6);
+    ctx.font = '700 18px "Segoe UI"';
+    rows.forEach((q, i) => { ctx.fillStyle = i === 3 ? c.muted : c.ink; ctx.textAlign = 'center'; ctx.fillText(fmt(q[0]), cx1, y0 + 18 + i * rh); ctx.fillText(fmt(q[1]), cx2, y0 + 18 + i * rh); });
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      if (dA > i / 3) { ctx.strokeStyle = c.c; ctx.beginPath(); ctx.moveTo(cx1 + 10, y0 + 18 + i * rh); ctx.lineTo(cx2 - 10, y0 + 18 + (i + 1) * rh); ctx.stroke(); }
+      if (uA > i / 3) { ctx.strokeStyle = c.d; ctx.beginPath(); ctx.moveTo(cx2 - 10, y0 + 18 + i * rh); ctx.lineTo(cx1 + 10, y0 + 18 + (i + 1) * rh); ctx.stroke(); }
+    }
+    const down = pts[0][0] * pts[1][1] + pts[1][0] * pts[2][1] + pts[2][0] * pts[0][1];
+    const up = pts[1][0] * pts[0][1] + pts[2][0] * pts[1][1] + pts[0][0] * pts[2][1];
+    ctx.font = '700 15px "Segoe UI"'; ctx.textAlign = 'left';
+    if (dA >= 1) { ctx.fillStyle = c.c; ctx.fillText('↘ toplam: ' + fmt(down), x0 + 130, y0 + 40); }
+    if (uA >= 1) { ctx.fillStyle = c.d; ctx.fillText('↗ toplam: ' + fmt(up), x0 + 130, y0 + 70); }
+    if (sA > 0) { ctx.globalAlpha = sA; ctx.fillStyle = c.y; ctx.font = '700 16px "Segoe UI"'; ctx.fillText(`Alan = |${fmt(down)} − (${fmt(up)})| / 2 = ${fmt(Math.abs(down - up) / 2)}`, x0, y0 + rh * 4 + 30); }
+    ctx.restore();
+  }
+};
+
+// ---------- ses ----------
+let trVoice = null;
+function pickVoice() { const vs = speechSynthesis.getVoices(); trVoice = vs.find(v => /^tr/i.test(v.lang)) || null; }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+const hasAudio = id => !!MAN[id];
+const audioCount = () => LESSON.reduce((n, c) => n + c.steps.filter(s => hasAudio(s.id)).length, 0);
+const stepCount = LESSON.reduce((n, c) => n + c.steps.length, 0);
+
+function stopNarration() {
+  if (!cur) return;
+  if (cur.audio) { cur.audio.pause(); cur.audio.onended = null; cur.audio.src = ''; }
+  if (cur.kind === 'speech') speechSynthesis.cancel();
+  cur = null;
+}
+function playStep(i, autoplay = true) {
+  stopNarration();
+  const tok = ++st.token;
+  st.step = i; st.p = autoplay ? 0 : 1;
+  const s = step();
+  $('endcard').classList.remove('show');
+  showCaption(s); renderDots(); markSeen();
+  st.playing = autoplay; updatePlay();
+  if (!autoplay) return;
+  const est = s.say.length / 14.5;
+  if (hasAudio(s.id) && !st.muted) {
+    const a = new Audio(MAN[s.id]); a.playbackRate = st.rate;
+    cur = { kind: 'audio', audio: a, dur: est, elapsed: 0 };
+    a.onended = () => tok === st.token && stepEnded();
+    a.onerror = () => { if (tok === st.token) cur = { kind: 'timer', dur: est, elapsed: 0 }; };
+    a.play().catch(() => { if (tok === st.token) { st.playing = false; updatePlay(); } });
+  } else if (!st.muted && trVoice) {
+    const u = new SpeechSynthesisUtterance(s.say); u.voice = trVoice; u.lang = 'tr-TR'; u.rate = st.rate;
+    cur = { kind: 'speech', dur: est, elapsed: 0 };
+    u.onend = () => tok === st.token && stepEnded();
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } else {
+    cur = { kind: 'timer', dur: est, elapsed: 0 };
+  }
+}
+function stepEnded() {
+  if (!cur || cur.done) return;
+  cur.done = true; st.p = 1;
+  const tok = st.token;
+  if (st.step < chap().steps.length - 1) {
+    setTimeout(() => { if (tok === st.token && st.playing) playStep(st.step + 1); }, 750);
+  } else {
+    st.playing = false; updatePlay();
+    $('endcard').classList.add('show');
+  }
+}
+function togglePlay() {
+  if (st.mode !== 'lesson') return;
+  if (st.playing) {
+    st.playing = false;
+    if (cur?.audio) cur.audio.pause();
+    if (cur?.kind === 'speech') speechSynthesis.pause();
+  } else {
+    if (!cur || cur.done) { playStep(cur?.done && st.step === chap().steps.length - 1 ? 0 : st.step); return; }
+    st.playing = true;
+    if (cur.audio) cur.audio.play();
+    if (cur.kind === 'speech') speechSynthesis.resume();
+  }
+  updatePlay();
+}
+function updatePlay() { $('play').textContent = st.playing ? '⏸' : '▶'; }
+
+// ---------- arayüz ----------
+function markSeen() {
+  prog.seen[step().id] = 1; save(); renderChapters();
+}
+function renderChapters() {
+  let lastTheme = null;
+  $('chapters').innerHTML = LESSON.map((c, i) => {
+    const th = c.theme && c.theme !== lastTheme ? `<li class="th">${c.theme}</li>` : ''; lastTheme = c.theme || lastTheme;
+    const seen = c.steps.filter(s => prog.seen[s.id]).length, done = seen === c.steps.length;
+    const q = prog.quiz[c.id];
+    return th + `<li class="${i === st.ch ? 'on' : ''} ${done ? 'done' : ''}"><button data-ch="${i}">
+      <span class="num">${done ? '✓' : i + 1}</span>
+      <span class="ct"><b>${c.title}</b><span class="bar"><i style="width:${100 * seen / c.steps.length}%"></i></span></span>
+      ${q != null ? `<span class="muted" style="font-size:12px">${q}/${c.quiz.length}</span>` : ''}</button></li>`;
+  }).join('');
+}
+function renderDots() {
+  $('dots').innerHTML = chap().steps.map((s, i) => `<button class="dot ${prog.seen[s.id] && i !== st.step ? 'seen' : ''} ${i === st.step ? 'cur' : ''}" data-i="${i}" title="Adım ${i + 1}"><i></i></button>`).join('');
+}
+function katexRender(el) {
+  if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+}
+function showCaption(s) {
+  const f = $('formula');
+  if (window.katex) { try { katex.render(s.show, f, { displayMode: true, throwOnError: false }); } catch { f.textContent = s.show; } }
+  else f.textContent = s.show;
+  $('sub').textContent = s.say;
+}
+function setChapter(i, mode = 'lesson', autoplay = true) {
+  stopNarration(); st.playing = false; updatePlay();
+  st.ch = (i + LESSON.length) % LESSON.length; st.step = 0;
+  $('title').innerHTML = `<small>Bölüm ${st.ch + 1}</small>${chap().title}`;
+  renderChapters();
+  setMode(mode, autoplay);
+}
+function setMode(m, autoplay = false) {
+  st.mode = m;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('app').className = 'app mode-' + m;
+  $('endcard').classList.remove('show');
+  if (m !== 'lesson') { stopNarration(); st.playing = false; updatePlay(); }
+  if (m === 'lesson') playStep(autoplay ? 0 : st.step, autoplay);
+  if (m === 'lab') openLab();
+  if (m === 'quiz') renderQuiz();
+  requestAnimationFrame(resize);
+}
+
+// ---------- keşfet ----------
+function labOf() {
+  const c = chap(), lab = c.lab;
+  if (!labState[c.id]) labState[c.id] = { P: JSON.parse(JSON.stringify(lab.pts)), V: Object.fromEntries([...(lab.sliders || []).map(s => [s.k, s.val]), ...(lab.toggles || []).map(t => [t.k, t.val]), ...(lab.inputs || []).map(t => [t.k, t.val])]) };
+  return labState[c.id];
+}
+function openLab() {
+  const lab = chap().lab, L = labOf();
+  $('hint').textContent = lab.hint;
+  $('sliders').innerHTML = (lab.sliders || []).map(s => `<div class="slider"><label>${s.label}<b id="sv-${s.k}">${fmt(L.V[s.k])}</b></label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${L.V[s.k]}" data-k="${s.k}"></div>`).join('');
+  $('sliders').innerHTML += (lab.toggles || []).map(t => `<label class="tog"><input type="checkbox" data-t="${t.k}" ${L.V[t.k] ? 'checked' : ''}> <span style="color:${t.col || 'inherit'}">${t.label}</span></label>`).join('');
+  $('sliders').innerHTML += (lab.inputs || []).map(t => `<div class="slider"><label>${t.label}</label><textarea class="ta" data-i="${t.k}" rows="${t.rows || 4}" spellcheck="false"></textarea></div>`).join('');
+  $('sliders').querySelectorAll('textarea[data-i]').forEach(ta => { ta.value = L.V[ta.dataset.i]; ta.oninput = () => { L.V[ta.dataset.i] = ta.value; updateInfo(); }; });
+  $('sliders').querySelectorAll('input[data-t]').forEach(inp => inp.onchange = () => { L.V[inp.dataset.t] = inp.checked; updateInfo(); });
+  $('sliders').querySelectorAll('input[type=range]').forEach(inp => inp.oninput = () => { L.V[inp.dataset.k] = +inp.value; $('sv-' + inp.dataset.k).textContent = fmt(+inp.value); updateInfo(); });
+  updateInfo();
+}
+function updateInfo() { const L = labOf(); $('info').innerHTML = chap().lab.info(L.P, L.V); katexRender($('info')); }
+$('reset').onclick = () => { delete labState[chap().id]; openLab(); };
+
+let drag = null;
+function ptr(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function hit(sx, sy) {
+  const L = labOf(); let best = null, bd = 22;
+  for (const k of Object.keys(L.P)) { const d = Math.hypot(X(L.P[k][0]) - sx, Y(L.P[k][1]) - sy); if (d < bd) { bd = d; best = k; } }
+  return best;
+}
+cv.addEventListener('pointerdown', e => { if (st.mode !== 'lab') return; const [sx, sy] = ptr(e); const k = hit(sx, sy); if (k) { drag = k; cv.setPointerCapture(e.pointerId); } });
+cv.addEventListener('pointermove', e => {
+  if (st.mode !== 'lab') { cv.style.cursor = ''; return; }
+  const [sx, sy] = ptr(e);
+  if (!drag) { cv.style.cursor = hit(sx, sy) ? 'grab' : ''; return; }
+  cv.style.cursor = 'grabbing';
+  const v = vis(); let [x, y] = toW(sx, sy);
+  const sn = chap().lab.snap || 1, cl = chap().lab.clamp; x = clamp(Math.round(x / sn) * sn, Math.ceil(v.x0), Math.floor(v.x1)); y = clamp(Math.round(y / sn) * sn, Math.ceil(v.y0), Math.floor(v.y1)); if (cl) { x = clamp(x, cl[0], cl[1]); y = clamp(y, cl[2], cl[3]); }
+  const L = labOf(); if (L.P[drag][0] !== x || L.P[drag][1] !== y) { L.P[drag] = [x, y]; updateInfo(); }
+});
+cv.addEventListener('pointerup', () => { drag = null; });
+
+// ---------- test ----------
+function renderQuiz() {
+  const c = chap(), ans = {};
+  const box = $('quiz');
+  box.innerHTML = `<div class="score"><h3 style="margin:0">✅ ${c.title} — Test</h3><span id="sc" class="muted"></span></div>` +
+    c.quiz.map((q, i) => `<div class="q"><h4><span class="qn">${i + 1}.</span>${q.q}</h4><div class="opts">${q.opts.map((o, j) => `<button class="opt" data-q="${i}" data-o="${j}">${'ABCD'[j]}) ${o.startsWith('$') ? o : (/^-?[\d.]+$/.test(o) ? '$' + o + '$' : o)}</button>`).join('')}</div><div class="ex" id="ex${i}">💡 ${q.ex}</div></div>`).join('') +
+    `<div class="score"><button class="btn" id="qreset">↺ Tekrar çöz</button><button class="btn pri" id="qnext">Sonraki bölüm →</button></div>`;
+  katexRender(box);
+  const upd = () => { const ok = Object.values(ans).filter(Boolean).length; $('sc').textContent = `${Object.keys(ans).length}/${c.quiz.length} cevaplandı · ${ok} doğru`; if (Object.keys(ans).length === c.quiz.length) { prog.quiz[c.id] = ok; save(); renderChapters(); } };
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const i = +b.dataset.q, j = +b.dataset.o, q = c.quiz[i];
+    if (i in ans) return;
+    ans[i] = j === q.a;
+    box.querySelectorAll(`.opt[data-q="${i}"]`).forEach(x => { x.disabled = true; if (+x.dataset.o === q.a) x.classList.add('ok'); });
+    if (j !== q.a) b.classList.add('bad');
+    $('ex' + i).classList.add('show'); upd();
+  });
+  $('qreset').onclick = renderQuiz;
+  $('qnext').onclick = () => setChapter(st.ch + 1, 'lesson', true);
+  upd();
+}
+
+// ---------- çizim döngüsü ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now; S.t = now / 1000;
+  if (st.mode === 'lesson' && st.playing && cur && !cur.done) {
+    if (cur.kind === 'audio' && cur.audio.duration && isFinite(cur.audio.duration)) st.p = clamp(cur.audio.currentTime / cur.audio.duration);
+    else {
+      cur.elapsed += dt * (cur.kind === 'timer' ? st.rate : 1);
+      st.p = clamp(cur.elapsed / cur.dur, 0, cur.kind === 'timer' ? 1 : .985);
+      if (cur.kind === 'timer' && st.p >= 1) stepEnded();
+      if (cur.kind === 'speech' && cur.elapsed > cur.dur * 2.2) stepEnded(); // güvenlik
+    }
+    const d = $('dots').children[st.step]; if (d) d.firstChild.style.width = (st.p * 100) + '%';
+  }
+  if (st.mode !== 'quiz' && W > 0) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh);
+    const c = chap(); setView((st.mode === 'lesson' && step().view) || (st.mode === 'lab' && c.lab.view) || c.view);
+    dragHandles = [];
+    try {
+      if (st.mode === 'lesson') step().draw(S, st.p);
+      else { const L = labOf(); c.lab.draw(S, L.P, L.V); }
+    } catch (err) { console.error(err); }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- olaylar ----------
+$('chapters').onclick = e => { const b = e.target.closest('[data-ch]'); if (b) setChapter(+b.dataset.ch, 'lesson', true); };
+$('tabs').onclick = e => { const b = e.target.closest('[data-m]'); if (b && b.dataset.m !== st.mode) setMode(b.dataset.m, false); };
+$('dots').onclick = e => { const b = e.target.closest('[data-i]'); if (b) playStep(+b.dataset.i); };
+$('play').onclick = togglePlay;
+$('prev').onclick = () => playStep(Math.max(0, st.step - 1));
+$('next').onclick = () => { if (st.step < chap().steps.length - 1) playStep(st.step + 1); else setChapter(st.ch + 1, 'lesson', true); };
+$('rate').onchange = e => { st.rate = +e.target.value; if (cur?.audio) cur.audio.playbackRate = st.rate; };
+$('cc').onclick = e => { st.cc = !st.cc; e.target.classList.toggle('on', st.cc); $('sub').classList.toggle('off', !st.cc); };
+$('mute').onclick = e => { st.muted = !st.muted; e.target.textContent = st.muted ? '🔇' : '🔊'; if (cur?.audio) cur.audio.muted = st.muted; if (st.muted && cur?.kind === 'speech') { speechSynthesis.cancel(); cur.kind = 'timer'; } };
+$('endcard').onclick = e => {
+  const g = e.target.closest('[data-go]')?.dataset.go; if (!g) return;
+  if (g === 'replay') playStep(0); else if (g === 'next') setChapter(st.ch + 1, 'lesson', true); else setMode(g);
+};
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+  if (st.mode !== 'lesson') return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  if (e.code === 'ArrowRight') $('next').click();
+  if (e.code === 'ArrowLeft') $('prev').click();
+});
+
+// ---------- başlangıç ----------
+const n = audioCount();
+$('audioStatus').textContent = n === stepCount ? `🎙️ ElevenLabs seslendirmesi hazır (${n} ses dosyası)` : n ? `🎙️ ${n}/${stepCount} adım ElevenLabs ile seslendirilmiş; kalanlar tarayıcı sesiyle okunacak` : '🔈 ElevenLabs ses dosyaları bulunamadı — tarayıcının Türkçe sesi kullanılacak';
+$('voiceInfo').innerHTML = n ? `🎙️ Seslendirme: <b>ElevenLabs</b> · ${n}/${stepCount} adım` : '🔈 Seslendirme: tarayıcı sesi';
+renderChapters();
+$('go').onclick = () => { $('start').remove(); resize(); setChapter(0, 'lesson', true); };
+resize();
+$('title').innerHTML = `<small>Bölüm 1</small>${chap().title}`;
+showCaption(step()); renderDots();
+requestAnimationFrame(frame);
+window.__ag = { st, playStep, setChapter, setMode }; // hata ayıklama
+})();
+</script>
+</body>
+</html>
